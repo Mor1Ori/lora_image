@@ -97,6 +97,7 @@ ppt/
 slides/
 html-ppt/
 *.md
+!/README.md
 *.rst
 *.pdf
 *.doc
