@@ -1,0 +1,7 @@
+# Install alongside requirements-local-inference.txt in the project venv.
+fastapi==0.162.5
+pydantic==2.12.5
+uvicorn==0.54.0
+filelock==3.20.0
+# For the API tests
+httpx==0.28.1

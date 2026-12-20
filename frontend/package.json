@@ -1,0 +1,23 @@
+{
+  "name": "huajing-studio",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vue-tsc --noEmit && vite build",
+    "test:e2e": "node tests/workflow.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "element-plus": "^2.9.5",
+    "lucide-vue-next": "^0.545.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vue-tsc": "^3.1.4",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "vite": "^7.1.7",
+    "playwright-core": "^1.56.0"
+  }
+}

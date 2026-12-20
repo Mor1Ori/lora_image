@@ -1,0 +1,63 @@
+{
+  "protocol_id": "sd15_ghibli_image_eval_v1",
+  "status": "planned",
+  "model": {
+    "local_dir": "artifacts/hf_cache/local_models/sd15_fp16",
+    "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    "adapter": "artifacts/lora_image_ghibli_r8_s400/pytorch_lora_weights.safetensors",
+    "adapter_sha256": "0cf06b3296c0ba48fa899f0b6c46887c010e6c669d07c6996222f91f0ce8079a"
+  },
+  "inference": {
+    "width": 512,
+    "height": 512,
+    "steps": 20,
+    "guidance_scale": 7.5,
+    "scheduler": "PNDMScheduler",
+    "negative_prompt": "low quality, blurry, distorted, watermark, text",
+    "dtype": "float16",
+    "offload": "model",
+    "batch_size": 1,
+    "generator": "cpu",
+    "reset_generator_per_image": true
+  },
+  "seeds": [42, 123, 2026],
+  "conditions": [
+    {"id": "base", "enabled": false, "scale": 0.0},
+    {"id": "half", "enabled": true, "scale": 0.5},
+    {"id": "full", "enabled": true, "scale": 1.0}
+  ],
+  "primary_comparison": ["base", "full"],
+  "human_review": {
+    "seed": 42,
+    "conditions": ["base", "half", "full"],
+    "target_raters": 3,
+    "hide_condition_and_metrics": true,
+    "shuffle_within_prompt_per_rater": true,
+    "scale_min": 1,
+    "scale_max": 5,
+    "higher_is_better": true,
+    "criteria": ["风格贴合度", "语义准确性", "结构合理性", "画面干净程度"]
+  },
+  "prompts": [
+    {"id": "N01", "category": "自然景观", "prompt": "A narrow path through a cedar forest, with morning mist between the trees.", "check": "林间小路、杉树、晨雾"},
+    {"id": "N02", "category": "自然景观", "prompt": "A waterfall flowing into a green pool surrounded by mossy rocks.", "check": "瀑布汇入水潭、苔石"},
+    {"id": "N03", "category": "自然景观", "prompt": "A field of yellow flowers on a hillside under tall white clouds.", "check": "山坡、黄色花田、白云"},
+    {"id": "N04", "category": "自然景观", "prompt": "A crescent moon above a still lake with mountains reflected in the water.", "check": "弯月、湖泊、山的倒影"},
+    {"id": "B01", "category": "建筑街景", "prompt": "An old stone arch bridge over a clear stream with trees on both banks.", "check": "石拱桥跨过溪流、两岸有树"},
+    {"id": "B02", "category": "建筑街景", "prompt": "A small riverside town with tiled roofs at sunset.", "check": "河畔小镇、瓦屋顶、夕阳"},
+    {"id": "B03", "category": "建筑街景", "prompt": "A red lighthouse on a rocky cliff above the sea.", "check": "红色灯塔位于海边悬崖上"},
+    {"id": "B04", "category": "建筑街景", "prompt": "A quiet railway station with a wooden platform and a blue train.", "check": "车站、木质站台、蓝色列车"},
+    {"id": "I01", "category": "室内空间", "prompt": "A small bedroom with morning sunlight falling across a green blanket.", "check": "卧室、晨光落在绿色毯子上"},
+    {"id": "I02", "category": "室内空间", "prompt": "A kitchen with copper pans hanging above a wooden counter.", "check": "厨房、铜锅悬挂在木台上方"},
+    {"id": "I03", "category": "室内空间", "prompt": "A reading chair beside a tall bookshelf and a glowing floor lamp.", "check": "阅读椅、高书架、亮着的落地灯"},
+    {"id": "I04", "category": "室内空间", "prompt": "An empty train carriage with rows of blue seats and mountains outside the windows.", "check": "空车厢、成排蓝座椅、窗外群山"},
+    {"id": "A01", "category": "人物动作", "prompt": "A baker in a white apron kneading dough on a table.", "check": "白围裙、面包师在桌上揉面"},
+    {"id": "A02", "category": "人物动作", "prompt": "A woman riding a bicycle along a coastal road.", "check": "女性骑行、海岸公路"},
+    {"id": "A03", "category": "人物动作", "prompt": "A gardener watering sunflowers with a metal watering can.", "check": "园丁用金属水壶浇向日葵"},
+    {"id": "A04", "category": "人物动作", "prompt": "A violinist playing under a street lamp at night.", "check": "夜晚、路灯下拉小提琴的人"},
+    {"id": "R01", "category": "物体关系", "prompt": "A black cat sleeping under a wooden bench with a red bag on the seat.", "check": "黑猫在长椅下、红包在椅面上"},
+    {"id": "R02", "category": "物体关系", "prompt": "A blue cup to the left of a white teapot on a round table.", "check": "圆桌、蓝杯位于白茶壶左侧"},
+    {"id": "R03", "category": "物体关系", "prompt": "Two small boats tied to a pier in front of a yellow boathouse.", "check": "两条小船、码头、后方黄色船屋"},
+    {"id": "R04", "category": "物体关系", "prompt": "A brown dog looking through a window at a bird on the outside ledge.", "check": "棕狗隔窗看鸟、鸟在外窗台上"}
+  ]
+}

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画境 · 三档 LoRA 对照实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#172f2c;background:#f3f6f5}
+header{border-bottom:1px solid #dfe7e2;background:#fff}
+.wrap{width:min(1410px,94%);margin:auto}
+.bar,.tools,.row,nav,.seeds{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar,.tools,.row{justify-content:space-between}
+.bar{padding:17px 0}.brand{font-size:21px;font-weight:700;color:#14665a}.brand span{font-size:14px;font-weight:500;padding-left:14px;margin-left:10px;border-left:1px solid #dbe4df;color:#62736f}
+small,.muted{color:#5f726f;font-size:13px}button,select{font:inherit;font-size:14px;padding:7px 13px;border-radius:8px;border:1px solid #dbe3df;color:inherit;background:white;cursor:pointer}
+button:hover,select:hover{border-color:#278672}
+button[aria-pressed=true]{background:#116b5b;color:white;border-color:#116b5b}
+select{min-width:180px;max-width:100%}
+.tools{margin:22px 0}.tools div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seeds{gap:5px}
+h1,p,figure{margin:0}h1{font-size:22px;letter-spacing:.01em;font-weight:650}
+.intro{margin-bottom:18px}.intro p{margin-top:4px;overflow-wrap:anywhere}
+.tag{vertical-align:middle;display:inline-flex;margin-right:12px;background:#e1eee8;color:#156957;border-radius:7px;padding:3px 9px;font-size:14px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+figure{overflow:hidden;border:1px solid #dfe6e4;border-radius:15px;background:white}
+figure a,img{display:block;width:100%;aspect-ratio:1}figure a{cursor:zoom-in}
+figcaption{padding:14px 18px}figcaption .row{gap:6px}figcaption b{font-size:16px}strong{font-size:18px;font-variant-numeric:tabular-nums}
+.delta{font-size:14px;border-top:1px solid #e5ebe7;margin-top:10px;padding-top:10px;color:#62736e}
+.up{color:#09684f}.down{color:#a9572c}nav{justify-content:center;margin:23px 0 14px}footer{text-align:center;padding:0 0 26px}
+#count{display:inline-block;text-align:center;min-width:90px;font-variant-numeric:tabular-nums}
+@media(max-width:930px){figcaption{padding:12px}figcaption b, strong{font-size:14px}.gallery{gap:9px}}
+@media(max-width:690px){.gallery{grid-template-columns:1fr}.bar{gap:6px}.gallery figure{max-width:512px;margin:auto;width:100%}.tools{margin:16px 0}.tools div:not(.seeds){display:grid;grid-template-columns:1fr;width:100%}select{width:100%}h1{font-size:18px}nav{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand">画境<span>LoRA 强度对照</span></div><div class="muted">SD1.5　·　Rank 8　·　512 × 512　·　20 步　·　CFG 7.5</div></div></header>
+<main class="wrap">
+  <div class="tools">
+    <div><select id="category" aria-label="场景类别"></select><select id="question" aria-label="提示词"></select></div>
+    <div class="seeds"><small>随机种子</small><button>42</button><button>123</button><button>2026</button></div>
+  </div>
+  <section class="intro"><h1><span id="tag" class="tag"></span><span id="check"></span></h1><p id="prompt"></p></section>
+  <section class="gallery"></section>
+  <nav><button id="prev">← 上一组</button><span id="count"></span><button id="next">下一组 →</button></nav>
+  <footer class="muted">点击图片查看原图，使用左右方向键切换组别。CLIP 余弦相似度反映图文匹配程度，不能直接衡量画风质量。</footer>
+</main>
+<template id="picture">
+  <figure><a target="_blank" rel="noopener"><img></a>
+    <figcaption><div class="row"><b></b><span><small>CLIP　</small><strong></strong></span></div>
+    <div class="row delta"><span></span><span></span></div></figcaption>
+  </figure>
+</template>
+<script type="application/json" id="records">__RECORDS__</script>
+<script>
+const $=id=>document.getElementById(id)
+const rows=JSON.parse($('records').textContent)
+for(const r of rows) if(r.prompt_id==='R01')r.check='黑猫在长椅下睡觉、红色的包在椅面上'
+const groups=rows.filter(r=>r.condition==='base')
+const cat=$('category'),q=$('question'),seeds=document.querySelectorAll('.seeds button')
+let active=groups.find(r=>r.prompt_id+'-'+r.seed===location.hash.slice(1))||groups[0]
+const filtered=()=>groups.filter(r=>!cat.value||cat.value===r.category)
+cat.add(new Option('全部场景 · '+groups.length+' 组',''))
+for(const name of new Set(groups.map(r=>r.category))) cat.add(new Option(name,name))
+function render(row){
+  active=row
+  const items=filtered()
+  q.replaceChildren()
+  for(const r of items.filter(x=>x.seed===42)) q.add(new Option(r.prompt_id+' · '+r.check,r.prompt_id))
+  q.value=row.prompt_id
+  for(const b of seeds)b.setAttribute('aria-pressed',String(+b.textContent===row.seed))
+  $('tag').textContent=row.prompt_id+' · '+row.category
+  $('check').textContent=row.check
+  $('prompt').textContent=row.prompt
+  $('count').textContent=(items.indexOf(row)+1)+' / '+items.length
+  const gallery=document.querySelector('.gallery')
+  gallery.replaceChildren()
+  for(const r of rows.filter(x=>x.job_id===row.job_id)){
+    const card=$('picture').content.cloneNode(true)
+    const name=r.strength===0?'基线 · LoRA 关闭':'LoRA · '+r.strength.toFixed(1)
+    card.querySelector('b').textContent=name
+    card.querySelector('a').href=r.url
+    const img=card.querySelector('img')
+    img.src=r.url
+    img.alt=name+' · '+r.check
+    card.querySelector('strong').textContent=r.clip_cosine.toFixed(4)
+    const [left,right]=card.querySelectorAll('.delta span')
+    if(r.strength===0){
+      left.textContent='基线参考'
+      right.textContent='Seed '+row.seed
+    }else{
+      left.textContent='Δ CLIP '+(r.clip_delta>0?'+':'')+r.clip_delta.toFixed(4)
+      left.className=r.clip_delta>=0?'up':'down'
+      right.textContent='像素差 '+r.pixel_mae.toFixed(4)
+    }
+    gallery.appendChild(card)
+  }
+  if(location.hash!=='#'+row.prompt_id+'-'+row.seed)location.replace('#'+row.prompt_id+'-'+row.seed)
+}
+function turn(delta){
+  const f=filtered()
+  render(f[(f.indexOf(active)+delta+f.length)%f.length])
+}
+cat.onchange=()=>render(filtered().find(r=>r.seed===active.seed))
+q.onchange=()=>render(filtered().find(r=>r.prompt_id===q.value&&r.seed===active.seed))
+for(const b of seeds)b.onclick=()=>render(filtered().find(r=>r.prompt_id===active.prompt_id&&r.seed===+b.textContent))
+$('prev').onclick=()=>turn(-1)
+$('next').onclick=()=>turn(1)
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+})
+render(active)
+</script>
+</body>
+</html>
